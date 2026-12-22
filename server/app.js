@@ -10,7 +10,7 @@ const allowed = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\
 app.use(cors({ origin: [allowed, 'http://localhost:5173'], methods: ['GET', 'POST', 'PATCH', 'DELETE'] }));
 app.use(express.json());
 
-app.get('/', (req, res) => res.json({ message: 'Pet Shelter API is running', pets: '/api/pets' }));
+app.get(['/', '/api'], (req, res) => res.json({ message: 'Pet Shelter API is running', pets: '/api/pets' }));
 app.use('/api/pets', petsRouter);
 
 // bad JSON body -> 400, anything else unknown -> 404 / 500
