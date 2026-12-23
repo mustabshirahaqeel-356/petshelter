@@ -1,5 +1,8 @@
 // api.js - every call to the backend lives here
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
+// VITE_API_URL is baked in at build time. If it is missing, the live site falls back to the
+// deployed API and local development falls back to localhost.
+const FALLBACK = import.meta.env.PROD ? 'https://petshelter-server.vercel.app' : 'http://localhost:3000';
+const BASE = (import.meta.env.VITE_API_URL || FALLBACK).replace(/\/$/, '');
 
 async function request(path, options = {}) {
   let res;
