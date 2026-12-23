@@ -5,9 +5,11 @@ const { createClient } = require('@supabase/supabase-js');
 let client;
 function supabase() {
   if (!client) {
-    const { SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env;
+    const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim();
+    const SUPABASE_SERVICE_KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();
     if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
-      throw new Error('SUPABASE_URL and SUPABASE_SERVICE_KEY must be set in .env');
+      const missing = [!SUPABASE_URL && 'SUPABASE_URL', !SUPABASE_SERVICE_KEY && 'SUPABASE_SERVICE_KEY'].filter(Boolean);
+      throw new Error('Missing setting(s): ' + missing.join(', ') + ' (set them in .env or the host settings)');
     }
     client = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
   }

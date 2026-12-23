@@ -22,6 +22,16 @@ app.use(
 app.use(express.json());
 
 app.get(['/', '/api'], (req, res) => res.json({ message: 'Pet Shelter API is running', pets: '/api/pets' }));
+// Shows only whether settings exist (never their values) to help debug deployments.
+app.get('/api/health', (req, res) => {
+  res.json({
+    ok: true,
+    hasSupabaseUrl: Boolean((process.env.SUPABASE_URL || '').trim()),
+    hasSupabaseServiceKey: Boolean((process.env.SUPABASE_SERVICE_KEY || '').trim()),
+    supabaseSettingNamesSeen: Object.keys(process.env).filter((k) => k.toUpperCase().includes('SUPABASE')),
+    vercelEnvironment: process.env.VERCEL_ENV || null,
+  });
+});
 app.use('/api/pets', petsRouter);
 
 // bad JSON body -> 400, anything else unknown -> 404 / 500
