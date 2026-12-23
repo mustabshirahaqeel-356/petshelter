@@ -6,8 +6,19 @@ const petsRouter = require('./routes/pets');
 
 const app = express();
 
-const allowed = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
-app.use(cors({ origin: [allowed, 'http://localhost:5173'], methods: ['GET', 'POST', 'PATCH', 'DELETE'] }));
+// Allowed websites: FRONTEND_URL (comma-separated, no trailing slash), the live site, and local dev.
+const allowed = [
+  ...(process.env.FRONTEND_URL || '').split(','),
+  'https://petshelter-client.vercel.app',
+  'http://localhost:5173',
+].map((u) => u.trim().replace(/\/$/, '')).filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => callback(null, !origin || allowed.includes(origin)),
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+  })
+);
 app.use(express.json());
 
 app.get(['/', '/api'], (req, res) => res.json({ message: 'Pet Shelter API is running', pets: '/api/pets' }));
